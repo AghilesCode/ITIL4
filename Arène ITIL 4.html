@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arène ITIL 4</title>
+<meta name="claude:search" content="Jeu de révision ITIL 4 Foundation en français : cartes à retourner façon Anki, QCM, paires à relier, contre-la-montre et boss final sur les cartes ratées. Fond bleu nuit avec la chaîne de valeur des services. On peut importer ses propres cartes texte.">
+<style>
+/* bleu nuit, chaîne de valeur en hexagone derrière une colonne centrale */
+:root{color-scheme:dark;--bg:#08182d;--card:#10284a;--line:#2d5286;--ink:#eef4ff;--mute:#9fb4d4;--acc:#ffb547;--ok:#3ddc97;--ko:#ff6b7a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+#fond{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:680px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+h1{font-size:30px;line-height:1.2}h1 span{color:var(--acc)}
+.sub{color:var(--mute);margin:4px 0 18px}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;background:rgba(16,40,74,.93);border:1px solid var(--line);border-radius:12px;padding:13px 16px;min-height:48px;text-align:left;width:100%;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--acc)}
+button b{display:block}button small{color:var(--mute)}
+.grid{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.stack{display:grid;gap:10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.top button{width:auto;min-height:40px;padding:7px 14px}
+.q{background:rgba(16,40,74,.95);border:1px solid var(--line);border-radius:18px;padding:24px 18px;margin-bottom:14px;font-size:20px;text-align:center;overflow-wrap:anywhere;white-space:pre-line}
+.q small{display:block;color:var(--acc);font-size:13px;margin-bottom:8px}
+.q hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.ok{background:#12543f!important;border-color:var(--ok)!important}.ko{background:#5c2233!important;border-color:var(--ko)!important}.sel{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc)}
+.done{visibility:hidden}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pairs button{font-size:14px;padding:10px;overflow-wrap:anywhere}
+select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:16px;margin-bottom:12px}
+details{margin-top:18px;color:var(--mute)}summary{cursor:pointer;padding:8px 0}
+input[type=file]{margin-bottom:10px;max-width:100%}
+@media(max-width:420px){.grid{grid-template-columns:1fr}h1{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg id="fond" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g fill="none" stroke="#3b6db0" stroke-opacity=".35" stroke-width="1.5">
+<path d="M200 190 382 295V505L200 610 18 505V295Z"/><path d="M200 260 321 330V470L200 540 79 470V330Z"/>
+<path d="M200 190V610M18 295 382 505M382 295 18 505"/><circle cx="200" cy="400" r="232" stroke-dasharray="3 9"/><circle cx="200" cy="400" r="54"/></g>
+<g fill="#7fb0ee" fill-opacity=".4" font-size="12" font-family="sans-serif" text-anchor="middle">
+<text x="200" y="180">PLANIFIER</text><text x="352" y="280">IMPLIQUER</text><text x="340" y="530">CONCEVOIR</text><text x="200" y="630">OBTENIR</text><text x="60" y="530">FOURNIR</text><text x="52" y="280">AMÉLIORER</text><text x="200" y="405" font-size="18">VALEUR</text>
+<text x="200" y="690" font-size="40" fill-opacity=".18">ITIL 4</text><text x="200" y="730">Demande → Système de valeur → Valeur</text></g></svg>
+<main id="app"></main>
+<script>
+const BASE={
+"Définitions":[["Valeur","Bénéfices, utilité et importance perçus","What is value?","The perceived benefits, usefulness and importance of something"],["Service","Moyen de co-créer de la valeur en facilitant des résultats, sans que le client gère des coûts et risques spécifiques","What is a service?","A means of enabling value co-creation by facilitating outcomes that customers want to achieve, without having to manage specific costs and risks"],["Utilité","Ce que fait le service (fit for purpose)","What is utility?","What the service does (fit for purpose)"],["Garantie","Comment il fonctionne (fit for use)","What is warranty?","How the service performs (fit for use)"],["Output","Livrable d'une activité","What is an output?","A tangible or intangible deliverable of an activity"],["Outcome","Résultat pour une partie prenante, rendu possible par des outputs","What is an outcome?","A result for a stakeholder enabled by one or more outputs"],["Risque","Événement possible causant un dommage ou gênant les objectifs","What is a risk?","A possible event that may cause harm or loss, or make it more difficult to achieve objectives"],["Incident","Interruption non planifiée ou baisse de qualité d'un service","What is an incident?","An unplanned interruption to a service or reduction in the quality of a service"],["Problème","Cause réelle ou potentielle d'un ou plusieurs incidents","What is a problem?","A cause or potential cause of one or more incidents"],["Erreur connue","Problème analysé mais non résolu","What is a known error?","A problem that has been analyzed but has not been resolved"],["Contournement","Solution qui réduit l'impact sans résolution complète","What is a workaround?","A solution that reduces or eliminates the impact of an incident or problem for which a full resolution is not yet available"],["Changement","Ajout, modification ou suppression pouvant affecter un service","What is a change?","The addition, modification or removal of anything that could have a direct or indirect effect on services"],["Événement","Changement d'état significatif pour un service ou un élément de configuration","What is an event?","Any change of state that has significance for the management of a service or configuration item"],["Mise en production","Version mise à disposition pour utilisation","What is a release?","A version of a service or configuration item, or a collection of configuration items, made available for use"],["Actif informatique","Composant de valeur financière contribuant à un service IT","What is an IT asset?","Any financially valuable component that can contribute to the delivery of an IT product or service"]],
+"Rôles":[["Qui définit les exigences et assume les résultats ?","Le client","Who defines the requirements and takes responsibility for the outcomes?","The customer"],["Qui utilise le service ?","L'utilisateur","Who uses the service?","The user"],["Qui autorise le budget ?","Le sponsor","Who approves the budget?","The sponsor"],["Point de contact unique des utilisateurs ?","Le centre de services","What is the single point of contact for users?","The service desk"],["Qui autorise un changement ?","L'autorité de changement","Who authorizes a change?","The change authority"]],
+"Principes":[["Relier chaque action aux parties prenantes et à leurs bénéfices","Privilégier la valeur","Link every action back to value for stakeholders","Focus on value"],["Observer l'existant avant de reconstruire","Commencer là où vous êtes","Look at what already exists before rebuilding","Start where you are"],["Avancer par petites étapes avec des avis","Progresser par itérations avec retours","Move forward in small steps with feedback","Progress iteratively with feedback"],["Éviter les silos et rendre le travail visible","Collaborer et promouvoir la visibilité","Avoid silos and make work visible","Collaborate and promote visibility"],["Aucun élément n'est isolé","Penser et travailler de façon holistique","No element stands alone","Think and work holistically"],["Supprimer ce qui n'apporte rien","Simplicité et sens pratique","Eliminate whatever provides no value","Keep it simple and practical"],["Améliorer un processus avant de le confier à une machine","Optimiser et automatiser","Improve a process before handing it to technology","Optimize and automate"]],
+"Chaîne de valeur":[["Vision partagée et direction d'amélioration","Planifier","Shared understanding of the vision and improvement direction","Plan"],["Comprendre les besoins des parties prenantes","Impliquer","Understanding stakeholder needs","Engage"],["Répondre aux attentes de qualité, coût et délai","Conception et transition","Meeting expectations for quality, cost and time to market","Design and transition"],["Rendre les composants disponibles","Obtention et construction","Making service components available","Obtain/build"],["Fournir et soutenir les services","Fourniture et support","Delivering and supporting services","Deliver and support"]],
+"Pratiques":[["Rétablir le service au plus vite","Gestion des incidents","Restore service as quickly as possible","Incident management"],["Réduire les causes d'incidents","Gestion des problèmes","Reduce the causes of incidents","Problem management"],["Maximiser les changements réussis","Habilitation des changements","Maximize the number of successful changes","Change enablement"],["Fixer et suivre des cibles de qualité","Gestion des niveaux de service","Set and monitor service quality targets","Service level management"],["Traiter les demandes prédéfinies des utilisateurs","Gestion des demandes de service","Handle pre-defined user requests","Service request management"],["Aligner services et besoins qui évoluent","Amélioration continue","Align services with changing business needs","Continual improvement"],["Déplacer des composants vers un environnement","Gestion des déploiements","Move components to an environment","Deployment management"]],
+"Changements":[["Faible risque et préautorisé","Changement standard","Low-risk and pre-authorized","Standard change"],["À évaluer, autoriser et planifier","Changement normal","Must be assessed, authorized and scheduled","Normal change"],["Correctif à appliquer au plus vite","Changement d'urgence","A patch that must be implemented as soon as possible","Emergency change"]]};
+const $=s=>document.querySelector(s),app=$('#app');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let mine=load('mine',[]),miss=load('miss',{}),best=load('best',0),theme='Tout',timer;
+const all=()=>Object.entries(BASE).flatMap(([t,a])=>a.map(([q,r,qe,re])=>({t,q,r,qe,re}))).concat(mine);
+const deck=()=>all().filter(c=>theme=='Tout'||c.t==theme);
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const btn=(txt,fn,cls)=>{const b=el('button',txt,cls);b.onclick=fn;return b};
+let lang=load('lang','fr');
+const bi=(e,fr,en)=>{e.dataset.fr=fr;e.dataset.en=en??fr;e.textContent=e.dataset[lang];return e};
+const Q=(c,tag='div')=>bi(el(tag),c.q,c.qe),R=(c,tag='div')=>bi(el(tag),c.r,c.re);
+const langText=()=>lang=='fr'?'🌐 English':'🌐 Français';
+function langBtn(){const b=btn(langText(),()=>{lang=lang=='fr'?'en':'fr';save('lang',lang);app.querySelectorAll('[data-fr]').forEach(e=>e.textContent=e.dataset[lang]);app.querySelectorAll('.lang').forEach(e=>e.textContent=langText())},'lang');return b}
+const mark=(c,ok)=>{if(ok){if(miss[c.q]&&!--miss[c.q])delete miss[c.q]}else miss[c.q]=Math.min((miss[c.q]||0)+1,3);save('miss',miss)};
+function screen(info){clearInterval(timer);app.replaceChildren();const top=el('div',null,'top'),s=el('span',info);const b=btn('← Menu',home);top.append(b,s,langBtn());app.append(top);scrollTo(0,0);return s}
+function home(){clearInterval(timer);app.innerHTML='<h1>Arène <span>ITIL 4</span></h1><p class="sub">Réponds de tête, puis vérifie.</p>';
+ const sel=el('select');sel.id='theme';sel.setAttribute('aria-label','Thème');['Tout',...new Set(all().map(c=>c.t))].forEach(t=>sel.add(new Option(t=='Tout'?'Tous les thèmes':t,t)));sel.value=theme;sel.onchange=()=>theme=sel.value;app.append(sel);const lb=langBtn();lb.style.marginBottom='12px';app.append(lb);
+ const g=el('div',null,'grid');[['🃏 Cartes','Retourne et juge-toi',cards],['✅ QCM','10 questions',()=>quiz(mix(deck()).slice(0,10))],['🔗 Paires','Relie question et réponse',pairs],['⏱️ Chrono','60 s · record : '+best,chrono],['👾 Boss final',Object.keys(miss).length+' carte(s) ratée(s)',boss]].forEach(([n,d,f])=>{const b=btn(null,f);b.append(el('b',n),el('small',d));g.append(b)});app.append(g);
+ const d=el('details');d.innerHTML='<summary>Ajouter mes cartes Anki ('+mine.length+' ajoutées)</summary><p>Fichier .txt exporté d\'Anki (« notes en texte brut »), ou colle une carte par ligne : question ; réponse. Elles restent sur cet appareil.</p><input type="file" id="f" accept=".txt,.tsv,.csv" aria-label="Fichier de cartes"><textarea id="t" rows="4" aria-label="Cartes à ajouter" placeholder="question ; réponse"></textarea>';
+ const msg=el('p');d.append(btn('Importer',()=>{const add=parse($('#t').value);if(!add.length){msg.textContent='Aucune carte lue : sépare question et réponse par une tabulation ou un point-virgule.';return}const seen=new Set(mine.map(c=>c.q));mine.push(...add.filter(c=>!seen.has(c.q)));save('mine',mine);theme='Mes cartes';home()}),msg);
+ if(mine.length){let sure=false;const x=btn('Effacer mes cartes ajoutées',()=>{if(!sure){sure=true;x.textContent='Toucher encore pour confirmer';return}mine=[];save('mine',mine);theme='Tout';home()});d.append(x)}
+ app.append(d);$('#f').onchange=async e=>{if(e.target.files[0])$('#t').value=await e.target.files[0].text()}}
+function parse(txt){const clean=s=>{const d=new DOMParser().parseFromString(s.replace(/<br\s*\/?>|<\/div>/gi,'\n'),'text/html');return d.body.textContent.trim().replace(/^"|"$/g,'').replace(/""/g,'"')};
+ return txt.split(/\r?\n/).filter(l=>l.trim()&&!l.startsWith('#')).map(l=>{const sep=l.includes('\t')?'\t':';',p=l.split(sep);return{t:'Mes cartes',q:clean(p[0]||''),r:clean(p[1]||'')}}).filter(c=>c.q&&c.r)}
+function end(title,detail,again){screen('Terminé');const q=el('div',null,'q');q.append(el('b',title),el('hr'),el('div',detail));app.append(q,btn('Rejouer',again))}
+function cards(){let pile=mix(deck()).sort((a,b)=>(miss[b.q]||0)-(miss[a.q]||0)),n=0;const total=pile.length;
+ (function next(){if(!pile.length)return end('Paquet terminé',total+' cartes maîtrisées',cards);const c=pile[0];screen(n+' / '+total);const q=el('div',null,'q');q.append(el('small',c.t),Q(c));
+ const zone=el('div',null,'stack');zone.append(btn('Voir la réponse',()=>{q.append(el('hr'),R(c));zone.replaceChildren(
+  btn('🔁 À revoir',()=>{mark(c,false);pile.shift();pile.splice(3,0,c);next()}),btn('🤔 Difficile',()=>{pile.shift();pile.push(c);c.h=(c.h||0)+1;if(c.h>1){pile.pop();n++}next()}),btn('✅ Je savais',()=>{mark(c,true);pile.shift();n++;next()}))}));
+ pile.forEach(x=>x.h??=0);app.append(q,zone)})()}
+function choices(c){const pool=all(),near=mix(pool.filter(x=>x.t==c.t)),far=mix(pool);const o=new Map([[c.r,c]]);for(const x of [...near,...far]){if(o.size>3)break;if(!o.has(x.r))o.set(x.r,x)}return mix([...o.values()])}
+function question(c,done,delay){app.querySelectorAll('.q,.stack').forEach(e=>e.remove());const q=el('div',null,'q');q.append(el('small',c.t),Q(c));const z=el('div',null,'stack');
+ choices(c).forEach(o=>z.append(bi(btn('',e=>{const ok=o.r==c.r;mark(c,ok);z.querySelectorAll('button').forEach(b=>{b.disabled=true;if(b.dataset.fr==c.r)b.classList.add('ok')});if(!ok)e.currentTarget.classList.add('ko');
+  if(delay){const t=setTimeout(()=>z.isConnected&&done(ok),delay)}else z.append(btn('Suivant →',()=>done(ok),'sel'))}),o.r,o.re)));app.append(q,z)}
+function quiz(list,again){let i=0,s=0;const total=list.length;(function next(){if(i==total)return end(s+' / '+total,s/total>=.65?'Au-dessus du seuil de 65 % 🎉':'Seuil visé : 65 %. Rejoue !',again||(()=>quiz(mix(deck()).slice(0,10))));screen('Question '+(i+1)+' / '+total);question(list[i],ok=>{if(ok)s++;i++;next()})})()}
+function boss(){const l=mix(all().filter(c=>miss[c.q])).sort((a,b)=>miss[b.q]-miss[a.q]).slice(0,15);if(!l.length){screen('Boss final');app.append(el('div','Aucune carte ratée pour le moment. Joue un QCM, le boss t\'attend ensuite.','q'));return}quiz(l,boss)}
+function chrono(){let s=0,left=60,pile=[];const info=screen('');const show=()=>info.textContent='⏱️ '+left+' s · score '+s;show();
+ const next=()=>{if(left<=0)return;if(!pile.length)pile=mix(deck());question(pile.pop(),ok=>{if(ok)s++;show();next()},700)};next();
+ const stop=Date.now()+60000;timer=setInterval(()=>{left=Math.max(0,Math.ceil((stop-Date.now())/1000));show();if(!left){const rec=s>best;if(rec){best=s;save('best',s)}end('Score : '+s,rec?'Nouveau record !':'Record : '+best,chrono)}},250)}
+function pairs(){const uniq=[...new Map(mix(deck()).map(c=>[c.r,c])).values()].slice(0,5);let left=uniq.length,err=0,pick=null;screen('Erreurs : 0');const info=app.querySelector('.top span'),g=el('div',null,'pairs');
+ const A=mix(uniq),B=mix(uniq),tap=(b,c,side)=>{if(!pick||pick.side==side){pick?.b.classList.remove('sel');pick={b,c,side};b.classList.add('sel');return}const p=pick;pick=null;p.b.classList.remove('sel');
+  if(p.c===c){[p.b,b].forEach(x=>{x.classList.add('ok');x.disabled=true});if(!--left)setTimeout(()=>g.isConnected&&end('Toutes les paires !',err+' erreur(s)',pairs),600)}else{err++;info.textContent='Erreurs : '+err;mark(p.c,false);[p.b,b].forEach(x=>{x.classList.add('ko');setTimeout(()=>x.classList.remove('ko'),500)})}};
+ A.forEach((c,i)=>{[[c,'q'],[B[i],'r']].forEach(([x,side])=>{const b=(side=='q'?Q:R)(x,'button');b.onclick=()=>tap(b,x,side);g.append(b)})});app.append(g)}
+home();
+</script></body></html>
