@@ -24,7 +24,7 @@ button b{display:block}.pairs button,.stack button{white-space:pre-line}.note{fo
 .q hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .ok{background:#12543f!important;border-color:var(--ok)!important}.ko{background:#5c2233!important;border-color:var(--ko)!important}.sel{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc)}
 .done{visibility:hidden}
-.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vf{grid-template-columns:1fr 1fr!important}.vf button{text-align:center}.stack .q{margin:0;font-size:17px}.pairs button{font-size:13px;padding:10px;overflow-wrap:anywhere}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.score{text-align:center;margin:-4px 0 10px;font-weight:600}.vf{grid-template-columns:1fr 1fr!important}.vf button{text-align:center}.stack .q{margin:0;font-size:17px}.pairs button{font-size:13px;padding:10px;overflow-wrap:anywhere}
 select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:16px;margin-bottom:12px}
 details{margin-top:18px;color:var(--mute)}summary{cursor:pointer;padding:8px 0}
 input[type=file]{margin-bottom:10px;max-width:100%}
@@ -72,7 +72,7 @@ function home(){clearInterval(timer);app.replaceChildren();document.documentElem
  const sel=el('select');sel.id='theme';sel.setAttribute('aria-label',L('Thème','Topic'));['Tout',EXAM,...new Set(all().map(c=>c.t))].forEach(t=>sel.add(new Option(t=='Tout'?L('Tous les thèmes','All topics'):th(t),t)));sel.value=theme;sel.onchange=()=>{theme=sel.value;home()};app.append(sel);
  const num=el('select');num.id='nb';num.setAttribute('aria-label',L('Nombre de questions','Number of questions'));[10,20,30,0].forEach(v=>{if(v<deck().length)num.add(new Option(v?L('QCM et Vrai/faux : ','Quiz and True/false: ')+v:L('QCM et Vrai/faux : toutes (','Quiz and True/false: all (')+deck().length+')',v))});num.value=[...num.options].some(o=>o.value==nb)?nb:0;num.onchange=()=>{nb=+num.value;save('nb',nb);home()};app.append(num);
  const g=el('div',null,'grid'),missed=all().filter(c=>miss[c.q]).length;
- [[L('🃏 Cartes','🃏 Flashcards'),L('Retourne et juge-toi','Flip and rate yourself'),cards],[L('✅ QCM','✅ Quiz'),qcmCount()+' questions',qcm],[L('⚖️ Vrai ou faux','⚖️ True or false'),L('Juge chaque réponse','Judge each answer'),truefalse],[L('🔗 Paires','🔗 Pairs'),L('Relie question et réponse','Match question and answer'),pairs],[L('⏱️ Chrono','⏱️ Time attack'),L('60 s · record : ','60 s · best: ')+best,chrono],['👾 '+L('Boss final','Final boss'),missed+L(' carte(s) ratée(s)',' missed card(s)'),boss]].forEach(([n,d,f])=>{const b=btn(null,f);b.append(el('b',n),el('small',d));g.append(b)});app.append(g);
+ [[L('🃏 Cartes','🃏 Flashcards'),L('Retourne et juge-toi','Flip and rate yourself'),cards],[L('✅ QCM','✅ Quiz'),qcmCount()+' questions',qcm],[L('⚖️ Vrai ou faux','⚖️ True or false'),L('Juge chaque réponse','Judge each answer'),truefalse],[L('🔗 Paires','🔗 Pairs'),L('Enchaîne tout le thème','Go through the whole topic'),pairs],[L('⏱️ Chrono','⏱️ Time attack'),L('60 s · record : ','60 s · best: ')+best,chrono],['👾 '+L('Boss final','Final boss'),missed+L(' carte(s) ratée(s)',' missed card(s)'),boss]].forEach(([n,d,f])=>{const b=btn(null,f);b.append(el('b',n),el('small',d));g.append(b)});app.append(g);
  const d=el('details'),file=el('input');d.append(el('summary',L('Ajouter mes cartes Anki (','Add my Anki cards (')+mine.length+L(' ajoutées)',' added)')),el('p',L("Fichier .txt exporté d'Anki (« notes en texte brut »), ou colle une carte par ligne : question ; réponse. Elles restent sur cet appareil.",'A .txt file exported from Anki (“notes in plain text”), or paste one card per line: question ; answer. They stay on this device.')));
  file.type='file';file.id='f';file.accept='.txt,.tsv,.csv';file.setAttribute('aria-label',L('Fichier de cartes','Card file'));
  const ta=el('textarea');ta.id='t';ta.rows=4;ta.placeholder=L('question ; réponse','question ; answer');ta.setAttribute('aria-label',L('Cartes à ajouter','Cards to add'));
@@ -112,10 +112,25 @@ function truefalse(){const list=order('vf',deck()).slice(0,qcmCount()),total=lis
    if(!good){k++;return propose(note)}
    mark(c,clean);if(clean)score++;card.classList.add(ok?'ok':'ko');z.replaceChildren(note,card);if(c.h)z.append(T('p',c.h,'note'));z.append(ubtn('Question suivante →','Next question →',()=>{i++;next()},'sel'))};
   row.append(ubtn('👍 Vrai','👍 True',()=>answer(true)),ubtn('👎 Faux','👎 False',()=>answer(false)));z.append(card,row)})()})()}
-function pairs(){const uniq=[],used=new Set();for(const c of order('pairs',deck())){if(uniq.length<5&&!used.has(c.r)){used.add(c.r);uniq.push(c)}}if(uniq.length<2){screen(()=>L('Paires','Pairs'));app.append(UI('div','Pas assez de cartes dans ce thème. Choisis-en un autre.','Not enough cards in this topic. Pick another one.','q'));return}uniq.forEach(c=>see('pairs',c));let left=uniq.length,err=0,pick=null;const label=()=>L('Erreurs : ','Mistakes: ')+err;screen(label);const info=app.querySelector('.top span'),g=el('div',null,'pairs');
- const A=mix(uniq),B=mix(uniq),tap=(b,c,side)=>{if(!pick||pick.side==side){pick?.b.classList.remove('sel');pick={b,c,side};b.classList.add('sel');return}const p=pick;pick=null;p.b.classList.remove('sel');
-  if(p.c===c){[p.b,b].forEach(x=>{x.classList.add('ok');x.disabled=true});if(!--left)setTimeout(()=>g.isConnected&&end(()=>L('Toutes les paires !','All pairs matched!'),()=>err+L(' erreur(s)',' mistake(s)'),pairs),600)}else{err++;info.textContent=label();mark(p.c,false);[p.b,b].forEach(x=>{x.classList.add('ko');setTimeout(()=>x.classList.remove('ko'),500)})}};
- A.forEach((c,i)=>{[[c,'q'],[B[i],'r']].forEach(([x,side])=>{const b=T('button',x[side]);b.onclick=()=>tap(b,x,side);g.append(b)})});app.append(g)}
+function pairs(){const queue=order('pairs',deck()),total=queue.length;let done=0,good=0,bad=0;
+ if(total<2){screen(()=>L('Paires','Pairs'));app.append(UI('div','Pas assez de cartes dans ce thème. Choisis-en un autre.','Not enough cards in this topic. Pick another one.','q'));return}
+ const bilan=()=>'✅ '+good+L(' vrai(s) · ❌ ',' right · ❌ ')+bad+L(' faux',' wrong');
+ (function round(){if(!queue.length)return end(()=>done+' / '+total+L(' cartes terminées',' cards completed'),bilan,pairs);
+  // 4 cartes par écran (5 s'il n'en resterait qu'une), sans deux réponses identiques
+  const size=queue.length==5?5:4,set=[],used=new Set();for(let x=0;x<queue.length&&set.length<size;){const c=queue[x];if(used.has(c.r)){x++;continue}used.add(c.r);set.push(c);queue.splice(x,1)}
+  set.forEach(c=>see('pairs',c));let left=set.length,pick=null;const failed=new Set();
+  screen(()=>done+' / '+total);const score=bi(el('p',null,'score'),bilan),g=el('div',null,'pairs');app.append(score,g);
+  const tap=(b,c,side)=>{if(!pick||pick.side==side){pick?.b.classList.remove('sel');pick={b,c,side};b.classList.add('sel');return}
+   const p=pick;pick=null;p.b.classList.remove('sel');const qc=side=='q'?c:p.c,rc=side=='r'?c:p.c;
+   if(qc.r==rc.r){[p.b,b].forEach(x=>{x.classList.add('ok');x.disabled=true});good++;
+    if(failed.has(qc))queue.push(qc);else{done++;mark(qc,true)}
+    app.querySelector('.top span').textContent=done+' / '+total;score.textContent=bilan();
+    if(!--left)setTimeout(()=>g.isConnected&&round(),700)}
+   else{bad++;if(!failed.has(qc)){failed.add(qc);mark(qc,false)}score.textContent=bilan();[p.b,b].forEach(x=>{x.classList.add('ko');setTimeout(()=>x.classList.remove('ko'),500)})}};
+  const answers=set.slice();if(set.length==1){const d=all().filter(c=>c.r!=set[0].r&&!c.o);if(d.length)answers.push(mix(d)[0])}
+  const A=mix(set),B=mix(answers);for(let x=0;x<B.length;x++){[[A[x],'q'],[B[x],'r']].forEach(([c,side])=>{if(!c){g.append(el('span'));return}const b=T('button',c[side]);b.onclick=()=>tap(b,c,side);g.append(b)})}
+ })()}
+
 const BG={PLANIFIER:'PLAN',IMPLIQUER:'ENGAGE',CONCEVOIR:'DESIGN',OBTENIR:'OBTAIN',FOURNIR:'DELIVER','AMÉLIORER':'IMPROVE',VALEUR:'VALUE','Demande → Système de valeur → Valeur':'Demand → Value system → Value'};
 document.querySelectorAll('#fond text').forEach(e=>{const f=e.textContent;e._f=()=>L(f,BG[f]??f)});
 home();relang();
