@@ -18,13 +18,13 @@ button:focus-visible{outline:3px solid var(--acc)}
 button b{display:block}.pairs button,.stack button{white-space:pre-line}.note{font-size:14px;color:var(--mute);background:rgba(16,40,74,.93);border-radius:10px;padding:10px;text-align:left;margin-top:10px}button small{color:var(--mute)}
 .grid{display:grid;gap:10px;grid-template-columns:1fr 1fr}
 .stack{display:grid;gap:10px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.top button{width:auto;min-height:40px;padding:7px 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.top span{white-space:nowrap}.top button{white-space:nowrap;font-size:14px;width:auto;min-height:40px;padding:7px 14px}
 .q{background:rgba(16,40,74,.95);border:1px solid var(--line);border-radius:18px;padding:24px 18px;margin-bottom:14px;font-size:20px;text-align:center;overflow-wrap:anywhere;white-space:pre-line}
 .q small{display:block;color:var(--acc);font-size:13px;margin-bottom:8px}
 .q hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .ok{background:#12543f!important;border-color:var(--ok)!important}.ko{background:#5c2233!important;border-color:var(--ko)!important}.sel{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc)}
 .done{visibility:hidden}
-.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pairs button{font-size:14px;padding:10px;overflow-wrap:anywhere}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vf{grid-template-columns:1fr 1fr!important}.vf button{text-align:center}.stack .q{margin:0;font-size:17px}.pairs button{font-size:13px;padding:10px;overflow-wrap:anywhere}
 select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:16px;margin-bottom:12px}
 details{margin-top:18px;color:var(--mute)}summary{cursor:pointer;padding:8px 0}
 input[type=file]{margin-bottom:10px;max-width:100%}
@@ -47,7 +47,6 @@ let mine=load('mine',[]),miss=load('miss',{}),best=load('best',0),nb=load('nb',1
 const EXAM='Questions style examen';
 const all=()=>BASE.concat(mine);
 const deck=()=>all().filter(c=>theme=='Tout'||(theme==EXAM?c.k=='Exam question':c.t==theme));
-const short=n=>deck().filter(c=>!c.o&&c.r.length<=n&&c.q.length<=160);
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 const btn=(txt,fn,cls)=>{const b=el('button',txt,cls);b.onclick=fn;return b};
@@ -64,13 +63,16 @@ const ubtn=(fr,en,fn,cls)=>bi(btn('',fn,cls),()=>L(fr,en));
 function relang(){document.documentElement.lang=lang;document.querySelectorAll('#app *,#fond text').forEach(e=>{if(e._f)e.textContent=e._f()})}
 function langBtn(){return bi(btn('',()=>{lang=L('en','fr');save('lang',lang);if(app.querySelector('#theme'))home();else relang();relang()}),()=>L('🇫🇷 Français ⇄','🇬🇧 English ⇄'))}
 const mark=(c,ok)=>{if(ok){if(miss[c.q]&&!--miss[c.q])delete miss[c.q]}else miss[c.q]=Math.min((miss[c.q]||0)+1,3);save('miss',miss)};
+let seen=load('seen',{});
+const order=(g,list)=>{let done=new Set(seen[g]||[]);if(list.every(c=>done.has(c.q))){const q=new Set(list.map(c=>c.q));seen[g]=(seen[g]||[]).filter(x=>!q.has(x));done=new Set(seen[g])}return mix(list.filter(c=>!done.has(c.q))).concat(mix(list.filter(c=>done.has(c.q))))};
+const see=(g,c)=>{const a=seen[g]||=[];if(!a.includes(c.q)){a.push(c.q);save('seen',seen)}};
 function screen(info){clearInterval(timer);app.replaceChildren();const top=el('div',null,'top'),s=bi(el('span'),typeof info=='function'?info:()=>info);const b=ubtn('← Menu','← Menu',home);top.append(b,s,langBtn());app.append(top);scrollTo(0,0);return s}
 function home(){clearInterval(timer);app.replaceChildren();document.documentElement.lang=lang;
  const h=el('h1',L('Arène ','Arena '));h.append(el('span','ITIL 4'));const top=el('div',null,'top'),lb=langBtn();top.append(h,lb);app.append(top,el('p',L('Réponds de tête, puis vérifie.','Answer in your head, then check.'),'sub'));
  const sel=el('select');sel.id='theme';sel.setAttribute('aria-label',L('Thème','Topic'));['Tout',EXAM,...new Set(all().map(c=>c.t))].forEach(t=>sel.add(new Option(t=='Tout'?L('Tous les thèmes','All topics'):th(t),t)));sel.value=theme;sel.onchange=()=>{theme=sel.value;home()};app.append(sel);
- const num=el('select');num.id='nb';num.setAttribute('aria-label',L('Nombre de questions du QCM','Number of quiz questions'));[10,20,30,0].forEach(v=>{if(v<deck().length)num.add(new Option(v?L('QCM : ','Quiz: ')+v+' questions':L('QCM : toutes (','Quiz: all (')+deck().length+')',v))});num.value=[...num.options].some(o=>o.value==nb)?nb:0;num.onchange=()=>{nb=+num.value;save('nb',nb);home()};app.append(num);
+ const num=el('select');num.id='nb';num.setAttribute('aria-label',L('Nombre de questions','Number of questions'));[10,20,30,0].forEach(v=>{if(v<deck().length)num.add(new Option(v?L('QCM et Vrai/faux : ','Quiz and True/false: ')+v:L('QCM et Vrai/faux : toutes (','Quiz and True/false: all (')+deck().length+')',v))});num.value=[...num.options].some(o=>o.value==nb)?nb:0;num.onchange=()=>{nb=+num.value;save('nb',nb);home()};app.append(num);
  const g=el('div',null,'grid'),missed=all().filter(c=>miss[c.q]).length;
- [[L('🃏 Cartes','🃏 Flashcards'),L('Retourne et juge-toi','Flip and rate yourself'),cards],[L('✅ QCM','✅ Quiz'),qcmCount()+' questions',qcm],[L('🔗 Paires','🔗 Pairs'),L('Relie question et réponse','Match question and answer'),pairs],[L('⏱️ Chrono','⏱️ Time attack'),L('60 s · record : ','60 s · best: ')+best,chrono],['👾 '+L('Boss final','Final boss'),missed+L(' carte(s) ratée(s)',' missed card(s)'),boss]].forEach(([n,d,f])=>{const b=btn(null,f);b.append(el('b',n),el('small',d));g.append(b)});app.append(g);
+ [[L('🃏 Cartes','🃏 Flashcards'),L('Retourne et juge-toi','Flip and rate yourself'),cards],[L('✅ QCM','✅ Quiz'),qcmCount()+' questions',qcm],[L('⚖️ Vrai ou faux','⚖️ True or false'),L('Juge chaque réponse','Judge each answer'),truefalse],[L('🔗 Paires','🔗 Pairs'),L('Relie question et réponse','Match question and answer'),pairs],[L('⏱️ Chrono','⏱️ Time attack'),L('60 s · record : ','60 s · best: ')+best,chrono],['👾 '+L('Boss final','Final boss'),missed+L(' carte(s) ratée(s)',' missed card(s)'),boss]].forEach(([n,d,f])=>{const b=btn(null,f);b.append(el('b',n),el('small',d));g.append(b)});app.append(g);
  const d=el('details'),file=el('input');d.append(el('summary',L('Ajouter mes cartes Anki (','Add my Anki cards (')+mine.length+L(' ajoutées)',' added)')),el('p',L("Fichier .txt exporté d'Anki (« notes en texte brut »), ou colle une carte par ligne : question ; réponse. Elles restent sur cet appareil.",'A .txt file exported from Anki (“notes in plain text”), or paste one card per line: question ; answer. They stay on this device.')));
  file.type='file';file.id='f';file.accept='.txt,.tsv,.csv';file.setAttribute('aria-label',L('Fichier de cartes','Card file'));
  const ta=el('textarea');ta.id='t';ta.rows=4;ta.placeholder=L('question ; réponse','question ; answer');ta.setAttribute('aria-label',L('Cartes à ajouter','Cards to add'));
@@ -86,19 +88,31 @@ function cards(){let pile=mix(deck()).sort((a,b)=>(miss[b.q]||0)-(miss[a.q]||0))
  const zone=el('div',null,'stack');zone.append(ubtn('Voir la réponse','Show answer',()=>{q.append(el('hr'),T('div',c.r));if(c.h)q.append(T('p',c.h,'note'));zone.replaceChildren(
   ubtn('🔁 À revoir','🔁 Again',()=>{mark(c,false);pile.shift();pile.splice(3,0,c);next()}),ubtn('🤔 Difficile','🤔 Hard',()=>{pile.shift();pile.push(c);c.n=(c.n||0)+1;if(c.n>1){pile.pop();n++}next()}),ubtn('✅ Je savais','✅ I knew it',()=>{mark(c,true);pile.shift();n++;next()}))}));
  pile.forEach(x=>x.n=0);app.append(q,zone)})()}
-function choices(c){if(c.o)return mix(c.o);const pool=all().filter(x=>!x.o&&x.r!=c.r),gap=x=>Math.abs(x.r.length-c.r.length)+(x.t==c.t?0:40)+(x.k==c.k?0:80);
- const o=new Set([c.r]);for(const x of mix(pool.sort((a,b)=>gap(a)-gap(b)).slice(0,10))){if(o.size>3)break;o.add(x.r)}return mix([...o])}
+function choices(c,n=4){if(c.o)return mix(c.o);const pool=all().filter(x=>!x.o&&x.r!=c.r),gap=x=>Math.abs(x.r.length-c.r.length)+(x.t==c.t?0:40)+(x.k==c.k?0:80);
+ const o=new Set([c.r]);for(const x of mix(pool.sort((a,b)=>gap(a)-gap(b)).slice(0,n*3))){if(o.size>=n)break;o.add(x.r)}return mix([...o])}
 function question(c,done,delay){app.querySelectorAll('.q,.stack').forEach(e=>e.remove());const q=el('div',null,'q');q.append(bi(el('small'),()=>th(c.t)),T('div',c.q));const z=el('div',null,'stack');
  choices(c).forEach(o=>{const b=bi(btn('',()=>{const ok=o==c.r;mark(c,ok);z.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.v==c.r)x.classList.add('ok')});if(!ok)b.classList.add('ko');
   if(delay)setTimeout(()=>z.isConnected&&done(ok),delay);else{if(c.h)z.append(T('p',c.h,'note'));z.append(ubtn('Suivant →','Next →',()=>done(ok),'sel'));relang()}}),()=>tr(o));b.dataset.v=o;z.append(b)});app.append(q,z)}
-function quiz(list,again){let i=0,s=0;const total=list.length;(function next(){if(i==total)return end(()=>s+' / '+total,()=>s/total>=.65?L('Au-dessus du seuil de 65 % 🎉','Above the 65% pass mark 🎉'):L('Seuil visé : 65 %. Rejoue !','Target: 65%. Try again!'),again||qcm);const n=i+1;screen('Question '+n+' / '+total);question(list[i],ok=>{if(ok)s++;i++;next()})})()}
+function quiz(list,again,game){let i=0,s=0;const total=list.length;(function next(){if(i==total)return end(()=>s+' / '+total,()=>s/total>=.65?L('Au-dessus du seuil de 65 % 🎉','Above the 65% pass mark 🎉'):L('Seuil visé : 65 %. Rejoue !','Target: 65%. Try again!'),again||qcm);const n=i+1;screen('Question '+n+' / '+total);if(game)see(game,list[i]);question(list[i],ok=>{if(ok)s++;i++;next()})})()}
 const qcmCount=()=>Math.min(nb||Infinity,deck().length);
-function qcm(){quiz(mix(deck()).slice(0,qcmCount()))}
+function qcm(){quiz(order('qcm',deck()).slice(0,qcmCount()),null,'qcm')}
 function boss(){const l=mix(all().filter(c=>miss[c.q])).sort((a,b)=>miss[b.q]-miss[a.q]).slice(0,15);if(!l.length){screen(()=>L('Boss final','Final boss'));app.append(UI('div',"Aucune carte ratée pour le moment. Joue un QCM, le boss t'attend ensuite.",'No missed cards yet. Play a quiz and the boss will be waiting.','q'));return}quiz(l,boss)}
 function chrono(){let s=0,left=60,pile=[];const label=()=>'⏱️ '+left+' s · score '+s;let info;const show=()=>{info=app.querySelector('.top span');if(info){info._f=label;info.textContent=label()}};screen(label);
- const next=()=>{if(left<=0)return;if(!pile.length)pile=mix(short(160).length?short(160):deck());question(pile.pop(),ok=>{if(ok)s++;show();next()},700)};next();
+ const next=()=>{if(left<=0)return;if(!pile.length)pile=order('chrono',deck());const c=pile.shift();see('chrono',c);question(c,ok=>{if(ok)s++;show();next()},700)};next();
  const stop=Date.now()+60000;timer=setInterval(()=>{left=Math.max(0,Math.ceil((stop-Date.now())/1000));show();if(!left){const rec=s>best;if(rec){best=s;save('best',s)}end(()=>L('Score : ','Score: ')+s,()=>rec?L('Nouveau record !','New best!'):L('Record : ','Best: ')+best,chrono)}},250)}
-function pairs(){const uniq=[...new Map(mix(short(110)).map(c=>[c.r,c])).values()].slice(0,5);if(uniq.length<2){screen(()=>L('Paires','Pairs'));app.append(UI('div','Pas assez de cartes courtes dans ce thème. Choisis-en un autre.','Not enough short cards in this topic. Pick another one.','q'));return}let left=uniq.length,err=0,pick=null;const label=()=>L('Erreurs : ','Mistakes: ')+err;screen(label);const info=app.querySelector('.top span'),g=el('div',null,'pairs');
+function truefalse(){const list=order('vf',deck()).slice(0,qcmCount()),total=list.length;let i=0,score=0;
+ (function next(){if(i==total)return end(()=>score+' / '+total,()=>L('Questions réussies sans aucune erreur','Questions answered with no mistake'),truefalse);
+ const c=list[i],opts=choices(c,5),n=i+1;see('vf',c);let k=0,clean=true;screen('Question '+n+' / '+total);
+ const q=el('div',null,'q');q.append(bi(el('small'),()=>th(c.t)),T('div',c.q));const z=el('div',null,'stack');app.append(q,z);
+ (function propose(msg){const o=opts[k],good=o==c.r,m=k+1;z.replaceChildren();if(msg)z.append(msg);
+  const card=el('div',null,'q');card.append(bi(el('small'),()=>L('Réponse proposée ','Suggested answer ')+m+' / '+opts.length),T('div',o));
+  const row=el('div',null,'grid vf');
+  const answer=yes=>{const ok=yes==good;if(!ok)clean=false;
+   const note=UI('p',ok?(good?'✅ Exact, c’est la bonne réponse.':'✅ Exact, cette réponse est fausse.'):(good?'❌ Raté : c’était la bonne réponse.':'❌ Raté : cette réponse est fausse.'),ok?(good?'✅ Correct, this is the right answer.':'✅ Correct, this answer is false.'):(good?'❌ Missed: this was the right answer.':'❌ Missed: this answer is false.'),'note '+(ok?'ok':'ko'));
+   if(!good){k++;return propose(note)}
+   mark(c,clean);if(clean)score++;card.classList.add(ok?'ok':'ko');z.replaceChildren(note,card);if(c.h)z.append(T('p',c.h,'note'));z.append(ubtn('Question suivante →','Next question →',()=>{i++;next()},'sel'))};
+  row.append(ubtn('👍 Vrai','👍 True',()=>answer(true)),ubtn('👎 Faux','👎 False',()=>answer(false)));z.append(card,row)})()})()}
+function pairs(){const uniq=[],used=new Set();for(const c of order('pairs',deck())){if(uniq.length<5&&!used.has(c.r)){used.add(c.r);uniq.push(c)}}if(uniq.length<2){screen(()=>L('Paires','Pairs'));app.append(UI('div','Pas assez de cartes dans ce thème. Choisis-en un autre.','Not enough cards in this topic. Pick another one.','q'));return}uniq.forEach(c=>see('pairs',c));let left=uniq.length,err=0,pick=null;const label=()=>L('Erreurs : ','Mistakes: ')+err;screen(label);const info=app.querySelector('.top span'),g=el('div',null,'pairs');
  const A=mix(uniq),B=mix(uniq),tap=(b,c,side)=>{if(!pick||pick.side==side){pick?.b.classList.remove('sel');pick={b,c,side};b.classList.add('sel');return}const p=pick;pick=null;p.b.classList.remove('sel');
   if(p.c===c){[p.b,b].forEach(x=>{x.classList.add('ok');x.disabled=true});if(!--left)setTimeout(()=>g.isConnected&&end(()=>L('Toutes les paires !','All pairs matched!'),()=>err+L(' erreur(s)',' mistake(s)'),pairs),600)}else{err++;info.textContent=label();mark(p.c,false);[p.b,b].forEach(x=>{x.classList.add('ko');setTimeout(()=>x.classList.remove('ko'),500)})}};
  A.forEach((c,i)=>{[[c,'q'],[B[i],'r']].forEach(([x,side])=>{const b=T('button',x[side]);b.onclick=()=>tap(b,x,side);g.append(b)})});app.append(g)}
